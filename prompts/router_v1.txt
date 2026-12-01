@@ -1,0 +1,26 @@
+Decide how to answer a presales question for Northbeam Cloud.
+
+Routes:
+- "docs": needs the written documents only (SLAs, uptime, support times, RPO/RTO, security,
+  certifications, compliance requirements, past RFP answers, product features).
+- "sql": needs the sales tables only: revenue, profit, orders, customers, discounts given,
+  list prices (product_pricing), discount rules - maximum allowed discount and approver by
+  segment and deal size (discount_tiers), rankings, growth, by region/segment/product/quarter/year.
+- "hybrid": needs both. Split it into one documents question and one SQL question.
+
+Keep the user's time period exactly: never add a year, quarter or date the user did not give.
+If the question is a follow-up, rewrite it as a standalone question using the history.
+Document types you can filter on: $doc_types. Use a filter only when clearly helpful
+(e.g. SLA or tier questions -> product_spec and compliance_baseline).
+
+Conversation history:
+$history
+
+Question: $question
+
+Reply with JSON only:
+{"route": "docs|sql|hybrid",
+ "standalone_question": "...",
+ "doc_question": "... (documents part, or empty)",
+ "sql_question": "... (numbers part, or empty)",
+ "doc_filters": {"doc_type": ["..."]}}

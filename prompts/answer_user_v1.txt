@@ -1,0 +1,9 @@
+Conversation so far:
+$history
+
+Note from the system: $sql_note
+
+Question: $question
+
+Sources:
+$sources

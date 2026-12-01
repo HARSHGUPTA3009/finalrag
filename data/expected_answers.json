@@ -1,0 +1,174 @@
+{
+  "latest_year": 2023,
+  "tolerance_abs": 0.01,
+  "note": "Computed with pandas from data/raw/SaaS-Sales.csv by data/build_tables.py; sales = net revenue after discount (USD)",
+  "answers": [
+    {
+      "id": "sql-01",
+      "question": "What was total Q2 revenue for the EMEA region? (latest year in data = 2023)",
+      "kind": "scalar",
+      "answer": {
+        "fiscal_year": 2023,
+        "quarter": 2,
+        "region": "EMEA",
+        "total_net_revenue_usd": 60811.68
+      },
+      "reference_sql": "SELECT SUM(sales) AS total_net_revenue_usd FROM sales_db.saas_sales WHERE region='EMEA' AND fiscal_year=2023 AND quarter=2"
+    },
+    {
+      "id": "sql-02",
+      "question": "What was total revenue across all regions in 2023?",
+      "kind": "scalar",
+      "answer": {
+        "total_net_revenue_usd": 733947.02
+      },
+      "reference_sql": "SELECT SUM(sales) AS total_net_revenue_usd FROM sales_db.saas_sales WHERE fiscal_year=2023"
+    },
+    {
+      "id": "sql-03",
+      "question": "Break down 2023 revenue by region.",
+      "kind": "rows",
+      "answer": [
+        {
+          "region": "EMEA",
+          "total_net_revenue_usd": 318015.19
+        },
+        {
+          "region": "AMER",
+          "total_net_revenue_usd": 287281.19
+        },
+        {
+          "region": "APJ",
+          "total_net_revenue_usd": 128650.64
+        }
+      ],
+      "reference_sql": "SELECT region, SUM(sales) AS total_net_revenue_usd FROM sales_db.saas_sales WHERE fiscal_year=2023 GROUP BY region ORDER BY 2 DESC"
+    },
+    {
+      "id": "sql-04",
+      "question": "What were the top 5 products by revenue in 2023?",
+      "kind": "rows",
+      "answer": [
+        {
+          "product": "ContactMatcher",
+          "total_net_revenue_usd": 133879.73
+        },
+        {
+          "product": "Site Analytics",
+          "total_net_revenue_usd": 105642.89
+        },
+        {
+          "product": "FinanceHub",
+          "total_net_revenue_usd": 99415.57
+        },
+        {
+          "product": "Marketing Suite - Gold",
+          "total_net_revenue_usd": 69834.13
+        },
+        {
+          "product": "Alchemy",
+          "total_net_revenue_usd": 62899.39
+        }
+      ],
+      "reference_sql": "SELECT product, SUM(sales) AS total_net_revenue_usd FROM sales_db.saas_sales WHERE fiscal_year=2023 GROUP BY product ORDER BY 2 DESC LIMIT 5"
+    },
+    {
+      "id": "sql-05",
+      "question": "What was total profit in EMEA in 2023?",
+      "kind": "scalar",
+      "answer": {
+        "total_profit_usd": 34782.03
+      },
+      "reference_sql": "SELECT SUM(profit) AS total_profit_usd FROM sales_db.saas_sales WHERE region='EMEA' AND fiscal_year=2023"
+    },
+    {
+      "id": "sql-06",
+      "question": "How many distinct orders did APJ book in Q4 2023?",
+      "kind": "scalar",
+      "answer": {
+        "orders": 138
+      },
+      "reference_sql": "SELECT COUNT(DISTINCT order_id) AS orders FROM sales_db.saas_sales WHERE region='APJ' AND fiscal_year=2023 AND quarter=4"
+    },
+    {
+      "id": "sql-07",
+      "question": "What is the average discount by customer segment (all years)?",
+      "kind": "rows",
+      "answer": [
+        {
+          "segment": "Enterprise",
+          "avg_discount": 0.1471
+        },
+        {
+          "segment": "SMB",
+          "avg_discount": 0.1581
+        },
+        {
+          "segment": "Strategic",
+          "avg_discount": 0.1582
+        }
+      ],
+      "reference_sql": "SELECT segment, AVG(discount) AS avg_discount FROM sales_db.saas_sales GROUP BY segment ORDER BY segment"
+    },
+    {
+      "id": "sql-08",
+      "question": "Who are the top 3 customers by total revenue across all years?",
+      "kind": "rows",
+      "answer": [
+        {
+          "customer": "Anthem",
+          "total_net_revenue_usd": 55719.21
+        },
+        {
+          "customer": "Ford Motor",
+          "total_net_revenue_usd": 43893.04
+        },
+        {
+          "customer": "Allianz",
+          "total_net_revenue_usd": 42904.17
+        }
+      ],
+      "reference_sql": "SELECT customer, SUM(sales) AS total_net_revenue_usd FROM sales_db.saas_sales GROUP BY customer ORDER BY 2 DESC LIMIT 3"
+    },
+    {
+      "id": "sql-09",
+      "question": "What was EMEA year-over-year revenue growth from 2022 to 2023, in percent?",
+      "kind": "scalar",
+      "answer": {
+        "revenue_prev_usd": 268102.93,
+        "revenue_curr_usd": 318015.19,
+        "yoy_growth_pct": 18.62
+      },
+      "reference_sql": "SELECT SUM(CASE WHEN fiscal_year=2023 THEN sales END) AS revenue_curr_usd, SUM(CASE WHEN fiscal_year=2022 THEN sales END) AS revenue_prev_usd, 100*(SUM(CASE WHEN fiscal_year=2023 THEN sales END)/SUM(CASE WHEN fiscal_year=2022 THEN sales END)-1) AS yoy_growth_pct FROM sales_db.saas_sales WHERE region='EMEA'"
+    },
+    {
+      "id": "sql-10",
+      "question": "Break down EMEA Q2 2023 revenue by customer segment.",
+      "kind": "rows",
+      "answer": [
+        {
+          "segment": "SMB",
+          "total_net_revenue_usd": 24722.05
+        },
+        {
+          "segment": "Strategic",
+          "total_net_revenue_usd": 19776.38
+        },
+        {
+          "segment": "Enterprise",
+          "total_net_revenue_usd": 16313.25
+        }
+      ],
+      "reference_sql": "SELECT segment, SUM(sales) AS total_net_revenue_usd FROM sales_db.saas_sales WHERE region='EMEA' AND fiscal_year=2023 AND quarter=2 GROUP BY segment ORDER BY 2 DESC"
+    },
+    {
+      "id": "sql-11",
+      "question": "What is the median list unit price of Big Ol Database for the Enterprise segment?",
+      "kind": "scalar",
+      "answer": {
+        "median_list_unit_price_usd": 410.65
+      },
+      "reference_sql": "SELECT median_list_unit_price_usd FROM sales_db.product_pricing WHERE product='Big Ol Database' AND segment='Enterprise'"
+    }
+  ]
+}

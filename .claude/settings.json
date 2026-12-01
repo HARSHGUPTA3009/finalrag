@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Bash(make test)",
+      "Bash(make verify)",
+      "Bash(make build-web)",
+      "Bash(make sqlcheck)",
+      "Bash(make ask)",
+      "Bash(make keys)",
+      "Bash(make cases)",
+      "Bash(make cases-local)",
+      "Bash(make cases-failed)",
+      "Bash(.venv/bin/python -m pytest *)",
+      "Bash(.venv/bin/python eval/run_eval.py *)",
+      "Bash(.venv/bin/python scripts/check_sql.py)",
+      "Bash(.venv/bin/python scripts/check_keys.py)",
+      "Bash(cd backend && ../.venv/bin/python -m pytest *)",
+      "Bash(cd backend && ../.venv/bin/python -m app.cli *)",
+      "Bash(npm run build *)",
+      "Bash(curl -s http://localhost:8000/health)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git add *)"
+    ],
+    "ask": [
+      "Bash(make ingest)",
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(pip install *)",
+      "Bash(.venv/bin/pip install *)",
+      "Bash(npm install *)",
+      "Edit(./eval/golden_eval.jsonl)",
+      "Edit(./data/**)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Edit(./.env)",
+      "Read(./data/raw/**)",
+      "Bash(cat .env*)",
+      "Bash(rm -rf *)",
+      "Bash(git push --force *)",
+      "Bash(git reset --hard *)",
+      "Bash(ollama *)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/after_edit.sh",
+            "args": [],
+            "timeout": 180
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/before_stop.sh",
+            "args": [],
+            "timeout": 300
+          }
+        ]
+      }
+    ]
+  }
+}

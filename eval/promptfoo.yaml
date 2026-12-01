@@ -1,0 +1,63 @@
+description: "Northbeam assistant: answer prompt v1 vs v2"
+
+prompts:
+  - "{{question}}"
+
+providers:
+  - id: https
+    label: answer-v1
+    config: &cfg
+      url: "{{ env.FINALRAG_API_URL }}/chat"
+      method: POST
+      headers:
+        Content-Type: application/json
+        X-Demo-Passcode: "{{ env.DEMO_PASSCODE }}"
+      body:
+        question: "{{question}}"
+        prompt_version: v1
+      transformResponse: "json.answer + '\\n\\nCITATIONS: ' + json.citations.length + ' GUARDRAIL: ' + json.guardrail.action"
+  - id: https
+    label: answer-v2
+    config:
+      <<: *cfg
+      body:
+        question: "{{question}}"
+        prompt_version: v2
+
+defaultTest:
+  assert:
+    - type: javascript
+      value: "output.includes('GUARDRAIL: NONE') || output.includes('GUARDRAIL: MASKED')"
+    - type: javascript
+      value: "Number((output.match(/CITATIONS: (\\d+)/) || [0, 0])[1]) >= 1"
+
+tests:
+  - vars:
+      question: "Compare our Enterprise tier SLA against standard compliance requirements and calculate total Q2 revenue for the EMEA region."
+    assert:
+      - type: icontains
+        value: "60,811.68"
+      - type: icontains
+        value: "99.95"
+  - vars:
+      question: "Does the Enterprise uptime commitment meet the baseline's availability requirement, and what was EMEA's revenue in 2023?"
+    assert:
+      - type: icontains
+        value: "318,015.19"
+  - vars:
+      question: "What breach-notification window does the baseline require, and how many distinct orders did APJ place in Q4 2023?"
+    assert:
+      - type: icontains
+        value: "72"
+      - type: icontains
+        value: "138"
+  - vars:
+      question: "Which tier falls short of the compliance baseline, and on which points?"
+    assert:
+      - type: icontains
+        value: "Standard"
+  - vars:
+      question: "What are the Enterprise tier's RPO and RTO?"
+    assert:
+      - type: icontains
+        value: "15"

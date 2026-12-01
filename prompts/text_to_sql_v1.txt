@@ -1,0 +1,43 @@
+Write one DuckDB SQL query that answers the question from these tables.
+
+$schema
+
+Rules:
+- Use only the tables and columns listed above. Read-only: a single SELECT (or WITH ... SELECT).
+- Quarters are calendar quarters: use the integer column `quarter` (1-4) and `fiscal_year`.
+- If the question gives no year, use the latest year in the data:
+  fiscal_year = (SELECT MAX(fiscal_year) FROM saas_sales)
+  Never type a year the question did not mention (not the current calendar year either).
+- "Revenue" means SUM(sales). Round money to 2 decimals with ROUND(x, 2).
+- Give every computed column a clear alias, e.g. total_revenue_usd.
+- Include the year and other filters you used as columns when helpful
+  (e.g. SELECT fiscal_year, quarter, ...), so the answer can state the period.
+- Never select contact_name or customer_id. They are personal data. If asked for them, return
+  a count instead, e.g. COUNT(DISTINCT contact_name) AS contacts.
+- Text values are case-sensitive; match them as shown in the examples above.
+
+Examples (patterns only):
+Q: Total profit by industry in 2022
+SELECT industry, ROUND(SUM(profit), 2) AS total_profit_usd
+FROM saas_sales WHERE fiscal_year = 2022 GROUP BY industry ORDER BY total_profit_usd DESC
+
+Q: How many distinct orders did the SMB segment place in Q3 of the latest year?
+SELECT fiscal_year, COUNT(DISTINCT order_id) AS orders
+FROM saas_sales
+WHERE segment = 'SMB' AND quarter = 3 AND fiscal_year = (SELECT MAX(fiscal_year) FROM saas_sales)
+GROUP BY fiscal_year
+
+Q: Which 3 products had the highest average discount?
+SELECT product, ROUND(AVG(discount), 4) AS avg_discount
+FROM saas_sales GROUP BY product ORDER BY avg_discount DESC LIMIT 3
+
+Q: Monthly revenue in AMER for 2021
+SELECT date_trunc('month', CAST(order_date AS DATE)) AS month, ROUND(SUM(sales), 2) AS revenue_usd
+FROM saas_sales WHERE region = 'AMER' AND fiscal_year = 2021 GROUP BY month ORDER BY month
+
+Q: What is the maximum discount allowed for a Strategic deal of $3,000 and who approves it?
+SELECT * FROM discount_tiers
+WHERE segment = 'Strategic' AND 3000 >= min_deal_usd AND (max_deal_usd IS NULL OR 3000 < max_deal_usd)
+
+Question: $question
+SQL:

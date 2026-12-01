@@ -1,0 +1,19 @@
+Check a drafted answer against its sources.
+
+grounding (0 to 1): the share of the answer's factual claims (including every number) that are
+directly supported by the sources. Claims cited to a source that does not support them count as
+unsupported. 1.0 = everything supported.
+relevance (0 to 1): how directly the answer addresses the question. 1.0 = fully answers it.
+A short "this is not covered by the sources" statement is supported, not a hallucination.
+
+Question:
+$question
+
+Answer:
+$answer
+
+Sources:
+$sources
+
+Reply with JSON only:
+{"grounding": 0.0, "relevance": 0.0, "unsupported_claims": ["..."]}

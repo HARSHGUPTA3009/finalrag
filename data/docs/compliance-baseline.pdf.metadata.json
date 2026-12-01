@@ -1,0 +1,10 @@
+{
+  "metadataAttributes": {
+    "title": "Vendor Compliance Baseline for Cloud SaaS Providers",
+    "doc_type": "compliance_baseline",
+    "tier": "All",
+    "year": 2023,
+    "vendor": "Northbeam Cloud",
+    "fictional": true
+  }
+}

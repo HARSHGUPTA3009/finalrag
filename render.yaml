@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: finalrag-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: COHERE_API_KEY
+        sync: false
+      - key: QDRANT_URL
+        sync: false
+      - key: QDRANT_API_KEY
+        sync: false
+      - key: LANGFUSE_PUBLIC_KEY
+        sync: false
+      - key: LANGFUSE_SECRET_KEY
+        sync: false
+      - key: LANGFUSE_HOST
+        value: https://cloud.langfuse.com
+      - key: DEMO_PASSCODE
+        sync: false
+      - key: ALLOWED_ORIGIN
+        sync: false
+      - key: LLM_PROVIDER
+        value: groq
+      - key: GEMINI_CHAT_MODEL
+        value: gemini-3.6-flash
+      - key: GEMINI_EMBED_MODEL
+        value: gemini-embedding-2
+      - key: COHERE_RERANK_MODEL
+        value: rerank-v3.5
